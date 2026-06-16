@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>花颜 · AI毕业照美化</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FDF6F0;--sb:#FFF8F5;--pd:#C8556A;--pm:#E07A8A;--pl:#F5C1CB;--pp:#FDE8ED;--gold:#C9975A;--tp:#2A1A1F;--ts:#7A5A62;--th:#BCA0A8;--bd:rgba(200,85,106,0.12);--wh:#FFFFFF;--r:16px;--rs:10px;--gn:#4CAF50;--gp:#E8F5E9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--tp);min-height:100vh;display:flex;overflow:hidden;font-weight:300}
+.sidebar{width:220px;min-height:100vh;background:var(--sb);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:28px 0 20px;flex-shrink:0}
+.logo{padding:0 24px 24px;border-bottom:1px solid var(--bd)}
+.logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--pd),var(--pm));border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:22px}
+.logo-name{font-family:'Noto Serif SC',serif;font-size:18px;font-weight:600;color:var(--pd);letter-spacing:4px}
+.logo-sub{font-size:11px;color:var(--th);letter-spacing:1px;margin-top:2px}
+.nav{padding:20px 14px;flex:1;display:flex;flex-direction:column;gap:4px}
+.ns{font-size:10px;color:var(--th);letter-spacing:2px;padding:10px 10px 6px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--rs);cursor:pointer;font-size:13px;color:var(--ts);transition:all .15s;user-select:none}
+.ni:hover{background:var(--pp);color:var(--pd)}
+.ni.active{background:linear-gradient(135deg,var(--pp),#FFE8F0);color:var(--pd);font-weight:500}
+.ni-icon{font-size:16px;width:20px;text-align:center}
+.ni-badge{margin-left:auto;background:var(--pd);color:white;font-size:10px;padding:1px 6px;border-radius:20px;font-weight:500}
+.sf{padding:16px 24px;border-top:1px solid var(--bd)}
+.uc{display:flex;align-items:center;gap:10px}
+.ua{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pl),var(--pm));display:flex;align-items:center;justify-content:center;font-size:13px;color:white;font-weight:500}
+.un{font-size:13px;color:var(--ts)}
+.up{font-size:11px;color:var(--gold)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:56px;background:var(--wh);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 28px;gap:12px;flex-shrink:0}
+.tt{font-family:'Noto Serif SC',serif;font-size:16px;font-weight:600;color:var(--tp);letter-spacing:1px}
+.td{width:1px;height:16px;background:var(--bd);margin:0 4px}
+.tsub{font-size:12px;color:var(--th)}
+.tr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.bsm{padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:transparent;font-size:12px;color:var(--ts);cursor:pointer;font-family:'Noto Sans SC',sans-serif;transition:all .15s}
+.bsm:hover{border-color:var(--pm);color:var(--pd);background:var(--pp)}
+.content{flex:1;overflow-y:auto;padding:24px;display:grid;grid-template-columns:1fr 340px;grid-template-rows:auto auto 1fr;gap:18px;align-content:start}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--pl);border-radius:2px}
+.akbar{grid-column:1/3;background:var(--wh);border:1px solid var(--bd);border-radius:var(--rs);padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.akbar.ok{border-color:rgba(76,175,80,0.35);background:var(--gp)}
+.aklabel{font-size:13px;color:var(--ts);white-space:nowrap}
+.akinput{flex:1;min-width:200px;padding:7px 12px;border:1px solid var(--bd);border-radius:var(--rs);font-size:13px;font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--tp);outline:none}
+.akinput:focus{border-color:var(--pm)}
+.bconn{padding:7px 18px;border-radius:var(--rs);background:var(--pd);color:white;border:none;font-size:13px;font-weight:500;font-family:'Noto Sans SC',sans-serif;cursor:pointer;transition:opacity .15s;white-space:nowrap}
+.bconn:hover{opacity:.88}
+.akst{font-size:12px;color:var(--ts)}
+.aklink{font-size:11px;color:var(--pd);text-decoration:none}
+.aklink:hover{text-decoration:underline}
+.us{grid-column:1;grid-row:2}
+.uz{background:var(--wh);border:2px dashed var(--pl);border-radius:var(--r);min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;padding:32px 16px;text-align:center}
+.uz:hover,.uz.drag{border-color:var(--pm);background:var(--pp)}
+.uz.hasimg{min-height:unset;padding:0;border-style:solid;border-color:var(--pl);overflow:hidden}
+.uz img{width:100%;max-height:340px;object-fit:contain;display:block;border-radius:calc(var(--r) - 2px)}
+.ui{font-size:36px;margin-bottom:12px}
+.ut{font-size:15px;font-weight:500;color:var(--tp);margin-bottom:6px}
+.uh{font-size:12px;color:var(--th)}
+#fi{display:none}
+.cs{grid-column:1;grid-row:3}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pc{background:var(--wh);border-radius:var(--r);overflow:hidden;border:1px solid var(--bd)}
+.ph{padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd)}
+.dot{width:8px;height:8px;border-radius:50%}
+.dot.b{background:var(--th)}
+.dot.a{background:var(--pd)}
+.plabel{font-size:12px;font-weight:500;color:var(--ts)}
+.pia{height:240px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pia img{width:100%;height:100%;object-fit:cover;display:none}
+.pph{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--th);font-size:13px}
+.pphi{font-size:28px}
+.pf{padding:8px 14px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--bd)}
+.pfi{font-size:11px;color:var(--th)}
+.bdls{font-size:11px;color:var(--pd);cursor:pointer;display:none;background:none;border:none;font-family:'Noto Sans SC',sans-serif}
+.bdls:hover{text-decoration:underline}
+.panel{grid-column:2;grid-row:2/4;display:flex;flex-direction:column;gap:16px}
+.pcard{background:var(--wh);border-radius:var(--r);border:1px solid var(--bd);overflow:hidden}
+.phead{padding:13px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px}
+.picon{font-size:15px}
+.ptitle{font-size:13px;font-weight:500;color:var(--tp);letter-spacing:.5px}
+.pbody{padding:16px 18px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pi{border:1.5px solid var(--bd);border-radius:var(--rs);padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg)}
+.pi:hover{border-color:var(--pm);background:var(--pp)}
+.pi.sel{border-color:var(--pd);background:var(--pp)}
+.pe{font-size:20px;margin-bottom:4px}
+.pn{font-size:11px;color:var(--ts);font-weight:500}
+.pd2{font-size:10px;color:var(--th);margin-top:2px}
+.sg{display:flex;flex-direction:column;gap:14px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sn{font-size:12px;color:var(--ts);display:flex;align-items:center;gap:6px}
+.sv2{font-size:12px;font-weight:500;color:var(--pd);min-width:28px;text-align:right}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--pp);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--pd);border:2px solid white;box-shadow:0 1px 6px rgba(200,85,106,.3);cursor:pointer}
+.bbeauty{width:100%;padding:14px;background:linear-gradient(135deg,var(--pd) 0%,#D4697A 100%);color:white;border:none;border-radius:var(--rs);font-size:15px;font-weight:500;font-family:'Noto Sans SC',sans-serif;cursor:pointer;letter-spacing:2px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.bbeauty:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+.bbeauty:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.bdl{width:100%;padding:11px;background:transparent;color:var(--pd);border:1.5px solid var(--pl);border-radius:var(--rs);font-size:13px;font-weight:500;font-family:'Noto Sans SC',sans-serif;cursor:pointer;letter-spacing:1px;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.bdl:hover:not(:disabled){background:var(--pp);border-color:var(--pm)}
+.bdl:disabled{opacity:.4;cursor:not-allowed}
+.pbar{height:3px;background:var(--pp);border-radius:2px;overflow:hidden;margin-top:10px}
+.pfill{height:100%;background:linear-gradient(90deg,var(--pl),var(--pd));width:0;transition:width .4s ease;border-radius:2px}
+.stxt{font-size:11px;color:var(--th);text-align:center;margin-top:6px;min-height:16px}
+.stxt.err{color:#c0392b}
+.stxt.ok{color:var(--gn)}
+.hl{display:flex;flex-direction:column;gap:8px}
+.hi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--rs);cursor:pointer;transition:background .12s}
+.hi:hover{background:var(--pp)}
+.hth{width:40px;height:40px;border-radius:8px;background:var(--pp);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.hth img{width:100%;height:100%;object-fit:cover}
+.hinf{flex:1;min-width:0}
+.hn{font-size:12px;color:var(--tp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd{font-size:10px;color:var(--th);margin-top:2px}
+.ht{font-size:10px;background:var(--pp);color:var(--pd);padding:2px 8px;border-radius:20px;white-space:nowrap}
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">&#127800;</div>
+    <div class="logo-name">花 颜</div>
+    <div class="logo-sub">AI 毕业照美化</div>
+  </div>
+  <div class="nav">
+    <div class="ns">功能</div>
+    <div class="ni active"><span class="ni-icon">&#10024;</span> 一键美化</div>
+    <div class="ni"><span class="ni-icon">&#128444;</span> 批量处理 <span class="ni-badge">即将上线</span></div>
+    <div class="ni"><span class="ni-icon">&#128260;</span> 对比查看</div>
+    <div class="ns">其他</div>
+    <div class="ni"><span class="ni-icon">&#128193;</span> 我的相册</div>
+    <div class="ni"><span class="ni-icon">&#9881;</span> 设置</div>
+  </div>
+  <div class="sf">
+    <div class="uc">
+      <div class="ua">小</div>
+      <div>
+        <div class="un">小美同学</div>
+        <div class="up">&#10022; 免费版</div>
+      </div>
+    </div>
+  </div>
+</nav>
+<main class="main">
+  <div class="topbar">
+    <span class="tt">一键美化</span>
+    <span class="td"></span>
+    <span class="tsub">上传照片 → 选择风格 → 一键 AI 处理</span>
+    <div class="tr">
+      <button class="bsm" onclick="document.getElementById('fi').click()">&#128194; 选择照片</button>
+      <button class="bsm" onclick="showHelp()">&#10067; 帮助</button>
+    </div>
+  </div>
+  <div class="content">
+    <!-- API Key 栏 -->
+    <div class="akbar" id="akbar">
+      <span class="aklabel">&#128273; API Key</span>
+      <input class="akinput" type="password" id="akinput"
+        placeholder="请输入 AILabTools API Key（注册免费获取）"
+        oninput="onKeyInput()">
+      <button class="bconn" onclick="connectApi()">连接</button>
+      <span class="akst" id="akst">未连接 · <a class="aklink" href="https://www.ailabtools.com/developer-platform" target="_blank">免费获取 Key →</a></span>
+    </div>
+    <!-- 上传区 -->
+    <div class="us">
+      <div class="uz" id="dz"
+        onclick="document.getElementById('fi').click()"
+        ondragover="ev(event)"
+        ondragleave="el()"
+        ondrop="ed(event)">
+        <div class="ui">&#128247;</div>
+        <div class="ut">点击选择照片，或将照片拖拽至此</div>
+        <div class="uh">支持 JPG、PNG · 正面人像效果最佳 · 最大 5MB</div>
+      </div>
+      <input type="file" id="fi" accept="image/jpeg,image/png,image/jpg" onchange="onSel(event)">
+    </div>
+    <!-- 对比区 -->
+    <div class="cs">
+      <div class="cg">
+        <div class="pc">
+          <div class="ph"><div class="dot b"></div><span class="plabel">原始照片</span></div>
+          <div class="pia"><img id="bimg" alt="原图"><div class="pph" id="bem"><div class="pphi">&#128444;</div><span>等待上传</span></div></div>
+          <div class="pf"><span class="pfi" id="finfo">未选择文件</span></div>
+        </div>
+        <div class="pc">
+          <div class="ph"><div class="dot a"></div><span class="plabel">AI 美化效果</span></div>
+          <div class="pia"><img id="aimg" alt="美化后"><div class="pph" id="aem"><div class="pphi">&#10024;</div><span>美化后显示</span></div></div>
+          <div class="pf">
+            <span class="pfi" id="rinfo">-</span>
+            <button class="bdls" id="dlsm" onclick="dlResult()">&#11015; 下载</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 右面板 -->
+    <div class="panel">
+      <div class="pcard">
+        <div class="phead"><span class="picon">&#127912;</span><span class="ptitle">美化风格</span></div>
+        <div class="pbody">
+          <div class="pgrid">
+            <div class="pi sel" onclick="selP(this,55,70,40,65)"><div class="pe">&#127800;</div><div class="pn">清新自然</div><div class="pd2">淡雅通透</div></div>
+            <div class="pi" onclick="selP(this,80,85,60,80)"><div class="pe">&#128151;</div><div class="pn">甜美少女</div><div class="pd2">粉嫩可爱</div></div>
+            <div class="pi" onclick="selP(this,40,55,25,50)"><div class="pe">&#127891;</div><div class="pn">学院精致</div><div class="pd2">干净利落</div></div>
+            <div class="pi" onclick="selP(this,90,90,70,90)"><div class="pe">&#128120;</div><div class="pn">高级感</div><div class="pd2">奢雅精修</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="phead"><span class="picon">&#127898;</span><span class="ptitle">精细调节</span></div>
+        <div class="pbody">
+          <div class="sg">
+            <div><div class="sh"><span class="sn">&#129293; 美白</span><span class="sv2" id="vw">55</span></div><input type="range" min="0" max="100" step="1" value="55" id="sw" oninput="sv('w',this.value)"></div>
+            <div><div class="sh"><span class="sn">&#129704; 磨皮</span><span class="sv2" id="vs">70</span></div><input type="range" min="0" max="100" step="1" value="70" id="ss" oninput="sv('s',this.value)"></div>
+            <div><div class="sh"><span class="sn">&#10022; 瘦脸</span><span class="sv2" id="vf">40</span></div><input type="range" min="0" max="100" step="1" value="40" id="sf2" oninput="sv('f',this.value)"></div>
+            <div><div class="sh"><span class="sn">&#128065; 大眼</span><span class="sv2" id="ve">65</span></div><input type="range" min="0" max="100" step="1" value="65" id="se" oninput="sv('e',this.value)"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pbody">
+          <button class="bbeauty" id="bbtn" onclick="startB()" disabled>&#10024; 一键 AI 美化</button>
+          <button class="bdl" id="bdlbtn" onclick="dlResult()" disabled>&#11015; 下载高清美化图</button>
+          <div class="pbar"><div class="pfill" id="prog"></div></div>
+          <div class="stxt" id="stxt">请先上传照片并填写 API Key</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="phead"><span class="picon">&#128336;</span><span class="ptitle">最近处理</span></div>
+        <div class="pbody"><div class="hl" id="hlist"><div style="font-size:12px;color:var(--th);text-align:center;padding:8px 0">暂无记录</div></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+let apiKey='',origFile=null,origUrl=null,resUrl=null,hist=[];
+try{const s=localStorage.getItem('huayan_k');if(s){document.getElementById('akinput').value=s;apiKey=s;markOk()}}catch(e){}
+function onKeyInput(){const v=document.getElementById('akinput').value.trim();if(!v){document.getElementById('akst').innerHTML='未连接 · <a class="aklink" href="https://www.ailabtools.com/developer-platform" target="_blank">免费获取 Key →</a>';document.getElementById('akbar').classList.remove('ok');apiKey='';chk()}}
+function connectApi(){const v=document.getElementById('akinput').value.trim();if(!v){alert('请先输入 API Key');return}apiKey=v;try{localStorage.setItem('huayan_k',v)}catch(e){}markOk();chk()}
+function markOk(){document.getElementById('akst').textContent='✅ 已连接';document.getElementById('akbar').classList.add('ok')}
+function sv(n,v){document.getElementById('v'+n).textContent=v}
+function selP(el,w,s,f,e){document.querySelectorAll('.pi').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');const set=(id,v)=>{document.getElementById('s'+id).value=v;document.getElementById('v'+id).textContent=v};set('w',w);set('s',s);set('f2',f);set('e',e)}
+function ev(e){e.preventDefault();document.getElementById('dz').classList.add('drag')}
+function el(){document.getElementById('dz').classList.remove('drag')}
+function ed(e){e.preventDefault();el();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadF(f)}
+function onSel(e){const f=e.target.files[0];if(f)loadF(f);e.target.value=''}
+function loadF(file){
+  if(file.size>5*1024*1024){setSt('图片过大，请选择 5MB 以内的照片','err');return}
+  origFile=file;
+  const r=new FileReader();
+  r.onload=ev=>{
+    origUrl=ev.target.result;
+    const dz=document.getElementById('dz');
+    dz.innerHTML='<img src="'+origUrl+'" style="width:100%;max-height:320px;object-fit:contain;display:block;">';
+    dz.classList.add('hasimg');
+    dz.onclick=()=>document.getElementById('fi').click();
+    const bi=document.getElementById('bimg');bi.src=origUrl;bi.style.display='block';
+    document.getElementById('bem').style.display='none';
+    document.getElementById('aimg').style.display='none';
+    document.getElementById('aem').style.display='flex';
+    document.getElementById('dlsm').style.display='none';
+    document.getElementById('rinfo').textContent='-';
+    document.getElementById('bdlbtn').disabled=true;
+    document.getElementById('prog').style.width='0';
+    resUrl=null;
+    const kb=(file.size/1024).toFixed(0);
+    document.getElementById('finfo').textContent=file.name+' · '+kb+' KB';
+    setSt('照片已加载，点击"一键 AI 美化"开始','');
+    chk();
+  };
+  r.readAsDataURL(file);
+}
+function chk(){const ok=origFile&&apiKey;document.getElementById('bbtn').disabled=!ok;if(!ok)setSt(!origFile?'请先上传照片并填写 API Key':'请填写 API Key 后点击连接','')}
+function setSt(m,t){const el=document.getElementById('stxt');el.textContent=m;el.className='stxt'+(t?' '+t:'')}
+function setProg(p){document.getElementById('prog').style.width=p+'%'}
+async function startB(){
+  if(!origFile||!apiKey)return;
+  document.getElementById('bbtn').disabled=true;
+  document.getElementById('bdlbtn').disabled=true;
+  setProg(10);setSt('正在上传照片…','');
+  try{
+    const fd=new FormData();
+    fd.append('image',origFile);
+    fd.append('whitening',document.getElementById('sw').value);
+    fd.append('smoothing',document.getElementById('ss').value);
+    fd.append('face_lifting',document.getElementById('sf2').value);
+    fd.append('eye_enlarging',document.getElementById('se').value);
+    setProg(30);setSt('AI 正在分析人脸特征…','');
+    const res=await fetch('https://www.ailabapi.com/api/portrait/effects/face-beauty-advanced',{method:'POST',headers:{'ailabapi-api-key':apiKey},body:fd});
+    setProg(80);setSt('生成美化效果中…','');
+    const data=await res.json();
+    if(data.error_code!==0)throw new Error(data.error_msg||'错误码: '+data.error_code);
+    resUrl='data:image/jpeg;base64,'+data.result_image;
+    const ai=document.getElementById('aimg');ai.src=resUrl;ai.style.display='block';
+    document.getElementById('aem').style.display='none';
+    document.getElementById('dlsm').style.display='block';
+    document.getElementById('rinfo').textContent='处理完成';
+    document.getElementById('bdlbtn').disabled=false;
+    setProg(100);setSt('✓ 美化完成！可下载或调整参数重新处理','ok');
+    addHist(origFile.name);
+  }catch(err){
+    setProg(0);
+    let m=err.message||'请求失败';
+    if(m.includes('fetch')||m.includes('Network'))m='网络失败，请检查网络连接或 API Key 是否正确';
+    setSt('❌ '+m,'err');
+  }finally{document.getElementById('bbtn').disabled=false}
+}
+function dlResult(){if(!resUrl)return;const a=document.createElement('a');a.href=resUrl;a.download='花颜_'+Date.now()+'.jpg';a.click()}
+function addHist(name){const pEl=document.querySelector('.pi.sel .pn');const tag=pEl?pEl.textContent:'自定义';const now=new Date();const t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');hist.unshift({name,tag,t,thumb:origUrl});if(hist.length>5)hist.pop();renderHist()}
+function renderHist(){const el=document.getElementById('hlist');if(!hist.length){el.innerHTML='<div style="font-size:12px;color:var(--th);text-align:center;padding:8px 0">暂无记录</div>';return}el.innerHTML=hist.map(h=>'<div class="hi"><div class="hth"><img src="'+h.thumb+'"></div><div class="hinf"><div class="hn">'+h.name+'</div><div class="hd">今天 '+h.t+'</div></div><span class="ht">'+h.tag+'</span></div>').join('')}
+function showHelp(){alert('【花颜 · 使用说明】\n\n第一步：注册 API Key\n前往 ailabtools.com 免费注册，获取 API Key（新用户有免费额度）\n\n第二步：连接\n将 Key 粘贴到顶部输入框，点击"连接"\n\n第三步：上传照片\n点击上传区或拖拽照片（JPG/PNG，最大 5MB，正面人像效果最佳）\n\n第四步：选择风格\n选择预设风格，或手动调节各项强度\n\n第五步：美化\n点击"一键 AI 美化"，等待几秒即可\n\n第六步：下载\n点击"下载高清美化图"保存结果\n\n【注意】每次调用消耗 5 credits，新用户免费额度可处理数十张照片。')}
+</script>
+</body>
+</html>
